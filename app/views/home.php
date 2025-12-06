@@ -108,6 +108,7 @@ h2 {
   padding: 15px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  position: relative;
 }
 
 .card:hover {
@@ -117,12 +118,30 @@ h2 {
 }
 
 /* --- Ảnh sản phẩm --- */
-.card img {
+.card .product-img-wrapper {
+  position: relative;
   width: 100%;
   height: 230px;
+  margin-bottom: 10px;
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   border-radius: 8px;
-  margin-bottom: 10px;
+}
+
+.card .out-of-stock-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #6c757d;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 /* --- Tên sản phẩm --- */
@@ -173,11 +192,16 @@ h2 {
 <div class="product-list">
   <?php foreach ($latest as $p): ?>
     <div class="card">
-        <img src="/uploads/<?= htmlspecialchars($p['image']) ?>" 
-             alt="<?= htmlspecialchars($p['name']) ?>">
+        <div class="product-img-wrapper">
+            <img src="/uploads/<?= htmlspecialchars($p['image']) ?>"
+                 alt="<?= htmlspecialchars($p['name']) ?>">
+            <?php if (($p['stock_quantity'] ?? 0) <= 0): ?>
+                <span class="out-of-stock-badge">Hết hàng</span>
+            <?php endif; ?>
+        </div>
         <div class="name"><?= htmlspecialchars($p['name']) ?></div>
         <div class="price"><?= htmlspecialchars(number_format($p['price'], 0, ',', '.')) ?>đ</div>
-        <a href="/products?action=detail&id=<?= htmlspecialchars($p['id']) ?>" 
+        <a href="/products?action=detail&id=<?= htmlspecialchars($p['id']) ?>"
            class="btn-buy">Xem chi tiết</a>
     </div>
   <?php endforeach; ?>

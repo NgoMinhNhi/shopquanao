@@ -1,107 +1,190 @@
 <?php ob_start(); ?>
-<div class="product-detail">
+
+<div class="container my-4">
     <?php if (!empty($product)): ?>
-        <div class="product-detail__image">
-            <img src="/uploads/<?php echo htmlspecialchars($product['image']); ?>" 
-                 alt="<?php echo htmlspecialchars($product['name']); ?>">
-        </div>
-        <div class="product-detail__info">
-            <h2><?php echo htmlspecialchars($product['name']); ?></h2>
-            <p class="price"><?php echo number_format($product['price'], 0, ',', '.'); ?>đ</p>
-            <p class="desc"><?php echo nl2br(htmlspecialchars($product['description'])); ?></p>
-            <a class="back" href="/products">← Quay lại danh sách</a>
-           
-<!-- Chọn size -->
-<form method="post" action="/cart/add?id=<?= htmlspecialchars($product['id']) ?>">
-    <label for="size">Chọn size:</label>
-    <select name="size" id="size" required>
-        <option value="">-- Chọn size --</option>
-        <option value="S">Size S</option>
-        <option value="M">Size M</option>
-        <option value="L">Size L</option>
-        <option value="XL">Size XL</option>
-    </select>
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/"><i class="bi bi-house-door"></i> Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/products">Sản phẩm</a></li>
+                <li class="breadcrumb-item active"><?= e($product['name']) ?></li>
+            </ol>
+        </nav>
 
-    <br><br>
-    <button type="submit" class="btn-add">🛒 Thêm vào giỏ hàng</button>
-</form>
+        <div class="row g-4">
+            <!-- Product Image -->
+            <div class="col-md-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="product-image-wrapper">
+                        <img src="/uploads/<?= e($product['image']) ?>"
+                             class="card-img-top"
+                             alt="<?= e($product['name']) ?>"
+                             onerror="this.src='https://via.placeholder.com/500x500?text=No+Image'">
+                    </div>
+                </div>
+            </div>
 
+            <!-- Product Info -->
+            <div class="col-md-7">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h2 class="card-title fw-bold text-danger mb-3">
+                            <?= e($product['name']) ?>
+                        </h2>
+
+                        <div class="mb-4">
+                            <h3 class="text-danger fw-bold mb-0">
+                                <?= format_vnd($product['price']) ?>
+                            </h3>
+                            <small class="text-muted">Giá đã bao gồm VAT</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <p class="mb-2">
+                                <strong><i class="bi bi-box-seam"></i> Tình trạng:</strong>
+                                <?php
+                                $totalStock = ($product['stock_quantity'] ?? 0);
+                                $hasStock = $totalStock > 0;
+                                ?>
+                                <?php if ($hasStock): ?>
+                                    <span class="badge bg-success">Còn hàng (<?= $totalStock ?> sản phẩm)</span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary">Hết hàng</span>
+                                <?php endif; ?>
+                            </p>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5 class="fw-bold"><i class="bi bi-file-text"></i> Mô tả sản phẩm</h5>
+                            <p class="text-muted">
+                                <?= nl2br(e($product['description'])) ?>
+                            </p>
+                        </div>
+
+                        <hr>
+
+                        <!-- Add to Cart Form -->
+                        <?php if ($hasStock): ?>
+                            <form method="GET" action="/cart/add" class="mt-4">
+                                <input type="hidden" name="id" value="<?= $product['id'] ?>">
+
+                                <div class="mb-3">
+                                    <label for="size" class="form-label fw-bold">
+                                        <i class="bi bi-rulers"></i> Chọn size:
+                                    </label>
+                                    <select name="size" id="size" class="form-select" required>
+                                        <option value="">-- Chọn size --</option>
+                                        <?php
+                                        $sizes = ['S' => 'Size S', 'M' => 'Size M', 'L' => 'Size L', 'XL' => 'Size XL', 'XXL' => 'Size XXL'];
+                                        foreach ($sizes as $sizeCode => $sizeName):
+                                            $sizeStock = $sizeStocks[$sizeCode] ?? 0;
+                                            $disabled = $sizeStock <= 0 ? 'disabled' : '';
+                                            $stockInfo = $sizeStock > 0 ? " (Còn {$sizeStock})" : " (Hết hàng)";
+                                        ?>
+                                            <option value="<?= $sizeCode ?>" <?= $disabled ?>>
+                                                <?= $sizeName ?><?= $stockInfo ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <small class="text-muted">
+                                        <i class="bi bi-info-circle"></i> Size hết hàng sẽ không thể chọn
+                                    </small>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-danger btn-lg">
+                                        <i class="bi bi-cart-plus-fill"></i> Thêm vào giỏ hàng
+                                    </button>
+                                    <a href="/products" class="btn btn-outline-secondary">
+                                        <i class="bi bi-arrow-left"></i> Quay lại danh sách
+                                    </a>
+                                </div>
+                            </form>
+                        <?php else: ?>
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i> Tất cả các size hiện tại đã hết hàng
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="/products" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Quay lại danh sách
+                                </a>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Product Features -->
+                        <div class="mt-4">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="p-2 border rounded">
+                                        <i class="bi bi-truck text-success fs-4"></i>
+                                        <p class="small mb-0 mt-1">Giao hàng nhanh</p>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 border rounded">
+                                        <i class="bi bi-shield-check text-primary fs-4"></i>
+                                        <p class="small mb-0 mt-1">Hàng chính hãng</p>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 border rounded">
+                                        <i class="bi bi-arrow-repeat text-warning fs-4"></i>
+                                        <p class="small mb-0 mt-1">Đổi trả 7 ngày</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+
     <?php else: ?>
-        <p>Không tìm thấy sản phẩm.</p>
+        <div class="alert alert-warning text-center">
+            <i class="bi bi-exclamation-triangle"></i> Không tìm thấy sản phẩm.
+            <br>
+            <a href="/products" class="btn btn-danger mt-2">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
     <?php endif; ?>
 </div>
 
 <style>
-.product-detail {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 40px;
-    margin: 40px;
+.product-image-wrapper {
+    position: relative;
+    overflow: hidden;
+    background: #f8f9fa;
+    border-radius: 8px;
 }
 
-.product-detail__image {
-    flex: 1 1 400px;
-    text-align: center;
-}
-
-.product-detail__image img {
+.product-image-wrapper img {
     width: 100%;
-    max-width: 400px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    height: auto;
+    max-height: 500px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
 }
 
-.product-detail__info {
-    flex: 1 1 400px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+.product-image-wrapper:hover img {
+    transform: scale(1.05);
 }
 
-.product-detail__info h2 {
-    font-size: 28px;
-    margin-bottom: 10px;
-}
-
-.price {
-    color: #009900;
-    font-weight: bold;
-    font-size: 22px;
-    margin-bottom: 10px;
-}
-
-.desc {
-    line-height: 1.6;
-    margin-bottom: 15px;
-}
-
-.back {
-    display: inline-block;
-    padding: 10px 15px;
-    background: #f5f5f5;
-    border-radius: 6px;
-    color: #333;
+.breadcrumb-item a {
     text-decoration: none;
-    transition: all 0.2s ease;
+    color: #6c757d;
 }
 
-.back:hover {
-    background: #ddd;
+.breadcrumb-item a:hover {
+    color: #dc3545;
 }
 
-/* Chọn size */
-label {
-    font-weight: bold;
-    margin-right: 10px;
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .product-image-wrapper img {
+        max-height: 350px;
+    }
 }
-select {
-    padding: 6px 12px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
-    margin-top: 5px;
-}
-
 </style>
 
 <?php

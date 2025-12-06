@@ -1,4 +1,6 @@
 <?php
+// Load helpers first (for security functions)
+require_once __DIR__ . '/../app/helpers.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../app/Controllers/HomeController.php';
 require_once __DIR__ . '/../app/Controllers/ProductController.php';
@@ -42,7 +44,17 @@ switch ($path) {
             $c->index();
         }
         break;
+case 'orders':
+    require_once __DIR__ . '/../app/Controllers/OrderController.php';
+    $controller = new OrderController();
+    $controller->index();
+    break;
 
+case 'orders/detail':
+    require_once __DIR__ . '/../app/Controllers/OrderController.php';
+    $controller = new OrderController();
+    $controller->detail();
+    break;
     // 📞 Liên hệ
     case 'contact':
         (new ContactController())->index();
@@ -65,13 +77,50 @@ switch ($path) {
     case 'cart/remove':
         (new CartController())->remove();
         break;
-        case 'cart/checkout':
-    (new CartController())->checkout();
-    break;
+
+    case 'checkout-form':
+        include __DIR__ . '/../app/views/checkout_form.php';
+        break;
+
+    case 'cart/checkout':
+        (new CartController())->checkout();
+        break;
+
+    case 'checkout/success':
+        (new CartController())->checkoutSuccess();
+        break;
 
     // 👩‍💼 Admin quản lý sản phẩm
     case 'admin/products':
         (new ProductController())->adminlist();
+        break;
+
+    case 'admin/products/create':
+        (new ProductController())->create();
+        break;
+
+    case 'admin/products/edit':
+        (new ProductController())->edit();
+        break;
+
+    case 'admin/products/delete':
+        (new ProductController())->delete();
+        break;
+
+    case 'admin/orders':
+        (new AdminController())->orders();
+        break;
+
+    case 'admin/orders/detail':
+        (new AdminController())->orderDetail();
+        break;
+
+    case 'admin/orders/update-status':
+        (new AdminController())->updateOrderStatus();
+        break;
+
+    case 'cart/update':
+        (new CartController())->updateQuantity();
         break;
 
     // 🔍 Tìm kiếm sản phẩm
